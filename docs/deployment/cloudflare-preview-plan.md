@@ -4,7 +4,7 @@
 
 ## Existing Cloudflare state verified (read-only re-audit, 2026-12-08)
 
-The account currently contains **two similarly named Worker/repository pipelines**. This is a material duplicate-infrastructure risk and must be resolved before enabling any new deployment path.
+The account currently contains **two similarly named Worker/repository pipelines**. This is a material parallel-application and deployment-source risk and must be resolved before enabling any new deployment path.
 
 | Worker | Connected GitHub repository | Active trigger | Static assets | Latest observed build |
 |---|---|---|---|---|
@@ -16,12 +16,14 @@ Additional verified details:
 - The `kapay-revenue-os` Worker is dashboard-template deployed and has no static assets. Its old GitHub trigger is deleted; the historical failed builds belong to this old trigger.
 - The separate `kapay-revenue-os-deploy` Worker has static assets and an active Workers Builds trigger connected to a **different repository** with the suffix `-deploy`. Automatic builds are enabled and the trigger watches `main`.
 - The second Worker has Preview support enabled in its build configuration. This confirms the setting, not that a safe preview of the current React branch has been deployed or tested.
+- A read-only inspection of the connected `kapay-revenue-os-deploy` repository shows it is not a simple mirror of the React foundation: its README describes a static deployment, its root contains a legacy `index.html` and `payments.html`, and it has its own Supabase Edge Functions, migrations, workflows, and documentation. Treat it as a separate legacy application/deployment source until a deliberate migration is designed.
+- The current React foundation is in `kapay-revenue-os` on `feature/react-foundation`; it is not what the active `-deploy` pipeline is building.
 - Both pipelines use an empty build command and `npx wrangler deploy` as the production deploy command.
 - The second pipeline has successful builds through 2026-12-08. It must not be assumed to deploy the current React app until its repository contents and artifact are compared with PR #2.
 - The original repository's old trigger is deleted; the separate `-deploy` repository's trigger is not deleted.
 - No Cloudflare resources, triggers, repository connections, settings, deployments, DNS, or secrets were changed in this re-audit.
 
-**Decision:** do not create a third Worker, a new repository, or another build trigger. First establish whether `kapay-revenue-os-deploy` is an intentional deployment mirror or an obsolete duplicate, and whether it contains the current app. Until that is verified, leave both pipelines untouched.
+**Decision:** do not create a third Worker, a new repository, or another build trigger. First establish how the legacy static deployment in `kapay-revenue-os-deploy` should coexist with or be migrated to the React foundation in `kapay-revenue-os`. Until that is verified, leave both pipelines untouched.
 
 ## Current application shape
 
