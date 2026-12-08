@@ -1,0 +1,48 @@
+name: React foundation CI
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: react-foundation-${{ github.event.pull_request.head.ref || github.ref_name }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Typecheck and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source snapshot
+        env:
+          REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          mkdir -p source
+          curl --fail --location --retry 3 "https://api.github.com/repos/${REPOSITORY}/tarball/${SOURCE_REF}" --output /tmp/kapay-source.tar.gz
+          tar -xzf /tmp/kapay-source.tar.gz --strip-components=1 -C source
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install locked dependencies
+        working-directory: source
+        run: npm ci --no-audit --no-fund
+
+      - name: Type check
+        working-directory: source
+        run: npm run typecheck
+
+      - name: Production build
+        working-directory: source
+        run: npm run build
