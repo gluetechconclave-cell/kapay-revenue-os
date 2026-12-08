@@ -35,22 +35,9 @@ jobs:
         with:
           node-version: 22
 
-      - name: Verify dependency manifest
+      - name: Install locked dependencies
         working-directory: source
-        run: node -e "console.log('TypeScript=' + require('./package.json').devDependencies.typescript)"
-
-      - name: Install dependencies
-        working-directory: source
-        run: npm install
-
-      - name: Upload generated lockfile
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: kapay-package-lock
-          path: source/package-lock.json
-          if-no-files-found: warn
-          retention-days: 7
+        run: npm ci --no-audit --no-fund
 
       - name: Type check
         working-directory: source
@@ -59,46 +46,3 @@ jobs:
       - name: Production build
         working-directory: source
         run: npm run build
-
-  persist-lockfile:
-    name: Persist generated npm lockfile
-    needs: build
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/feature/react-foundation' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download generated lockfile
-        uses: actions/download-artifact@v4
-        with:
-          name: kapay-package-lock
-          path: lockfile
-
-      - name: Commit lockfile to feature branch
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const content = fs.readFileSync('lockfile/package-lock.json', 'utf8');
-            const branch = context.ref.replace('refs/heads/', '');
-            let existingSha;
-            try {
-              const existing = await github.rest.repos.getContent({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                path: 'package-lock.json',
-                ref: branch,
-              });
-              if (!Array.isArray(existing.data)) existingSha = existing.data.sha;
-            } catch (error) {
-              if (error.status !== 404) throw error;
-            }
-            await github.rest.repos.createOrUpdateFileContents({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              path: 'package-lock.json',
-              message: 'chore: add reproducible npm lockfile',
-              content: Buffer.from(content).toString('base64'),
-              branch,
-              ...(existingSha ? { sha: existingSha } : {}),
-            });
