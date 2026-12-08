@@ -37,7 +37,7 @@ function messageFromError(error: unknown) {
 }
 
 function AuthScreen() {
-  const { signIn, requestPasswordReset, updatePassword, recoveryMode, user } = useAuth();
+  const { signIn, requestPasswordReset, updatePassword, signOut, recoveryMode, user } = useAuth();
   const [mode, setMode] = useState<'sign-in' | 'forgot'>('sign-in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -87,6 +87,7 @@ function AuthScreen() {
         {!isSupabaseConfigured && <div className="auth-alert" role="alert">Supabase не настроен. Добавьте VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в .env.local. Не используйте service-role key.</div>}
         {error && <div className="auth-alert error" role="alert">{error}</div>}
         {notice && <div className="auth-alert success" role="status">{notice}</div>}
+        {notice && recoveryMode && <button className="auth-submit" type="button" onClick={() => void signOut()}>Перейти ко входу</button>}
         {!(notice && recoveryMode) && (
           <form className="auth-form" onSubmit={submit}>
             {!recoveryMode && <label>Email <span className="field-wrap"><Mail size={16} /><input type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" /></span></label>}
