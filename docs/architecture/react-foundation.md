@@ -1,17 +1,25 @@
 # KAPAY Revenue OS — React foundation
 
-**Статус:** подготовительная реализация в отдельной ветке; не Production.
+**Статус:** подготовительная реализация в отдельной feature-ветке; не Production.
 
 ## Архитектура
 - React + TypeScript + Vite — frontend.
 - Существующий Supabase остаётся backend: Auth, Postgres, RLS. Новый проект не создаётся.
 - Клиент получает только публичные переменные `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY`. Service-role/secret key запрещены в браузере.
 - AuthProvider отслеживает сессию через Supabase Auth listener и восстанавливает текущую сессию; права доступа не выводятся из user metadata.
-- Интерфейс не загружает CRM-данные до завершения проверки RLS.
+- UI не загружает CRM-данные до завершения проверки RLS.
 - DIR-01…DIR-06 представлены конфигурационным списком.
 
+## Авторизация — реализована на frontend
+- Вход по email/паролю через `signInWithPassword`.
+- Публичная регистрация отсутствует; учётные записи создаются администратором вне клиентского интерфейса.
+- Восстановление пароля через `resetPasswordForEmail` и изменение пароля через `updateUser`.
+- Выход через `signOut`.
+- Защищённое отображение рабочего пространства: dashboard не рендерится без сессии.
+- Для password recovery нужно добавить актуальные локальный/staging/production origins в Supabase Auth Redirect URLs. Настройки Auth не менялись.
+
 ## Утверждённая модель доступа CRM: комбинированная
-- **Компании:** общая база для авторизованных участников рабочего пространства, но только с явно разрешёнными полями. Текстовые заметки компаний пока считаются внутренними/ограниченными.
+- **Компании:** общая база для авторизованных участников рабочего пространства, только с явно разрешёнными полями. Заметки компаний пока считаются внутренними/ограниченными.
 - **Контакты:** доступ по владельцу, администраторской роли или явной связи с направлением. Email, телефон и заметки не запрашиваются UI до устранения текущей широкой SELECT policy.
 - **Лиды, сделки, задачи, активности:** доступ по назначенным направлениям; чтение через `private.has_direction_access(direction_id)`, изменение через `private.can_edit_direction(direction_id)`.
 - **Роли и назначения:** только доверенный provisioning в БД; браузер не назначает роли и не использует user-editable `user_metadata`.
@@ -25,23 +33,23 @@
 - Текущие SELECT policies на `accounts` и `contacts` проверяют только `auth.uid() IS NOT NULL`. Это шире утверждённой целевой модели.
 - Direction-scoped SELECT policies уже существуют для leads, opportunities, tasks и activities.
 
-**Важное решение по реализации:** нельзя безопасно вывести доступ к контакту только из существующей схемы. Для контакта, который может относиться к нескольким направлениям, рекомендуемая модель — отдельная таблица назначений contact-to-direction. Альтернатива — выводить доступ через связанные leads/opportunities/activities, но необходимо формально определить поведение при удалении/переназначении последней связи. Не добавлять один `direction_id` прямо в contacts без обоснования.
+**Важное решение по реализации:** нельзя безопасно вывести доступ к контакту только из существующей схемы. Для контакта, который может относиться к нескольким направлениям, рекомендуемая модель — отдельная таблица назначений contact-to-direction. Не добавлять один `direction_id` прямо в contacts без обоснования.
 
 Подробная спецификация и тест-матрица: [hybrid-crm-access-model.md](../security/hybrid-crm-access-model.md).
 
-## Роли и безопасное назначение
-- Роли хранятся в `private.user_roles`, членство направлений — в `private.direction_memberships`.
-- Клиентский интерфейс не должен самостоятельно назначать роли или изменять membership.
-- Provisioning выполняется доверенным администратором через защищённую серверную операцию после отдельного review.
-- Не использовать `user_metadata` для авторизационных решений.
+## CI и сборка
+- Репозиторий использует Git SHA-256 object format, с которым стандартная инициализация `actions/checkout` на runner не совместима. CI получает immutable source archive через GitHub API, без git clone.
+- `package-lock.json` сформирован Node.js 22 / npm 10.9.9 и сохранён в feature-ветку.
+- На коммите до перехода на `npm ci` успешно прошли `npm install`, `npm run typecheck` и `npm run build`.
+- Текущий workflow переводится на `npm ci`; результат нужно подтвердить после этого изменения.
 
 ## Следующие этапы
-1. Разобрать первопричину CI checkout failure; typecheck/build пока не выполнены.
-2. Зафиксировать lockfile и проверить цепочку зависимостей.
-3. Подготовить контактную модель и RLS migration/test suite в feature branch; Production policies менять только после отдельного согласования.
-4. Реализовать экран входа, logout, восстановление пароля и защищённые маршруты.
-5. Подключать модули по одному после подтверждения RLS, начиная с безопасных полей общей компании.
-6. Добавить тесты, error/loading/empty states, accessibility и наблюдаемость.
+1. Подтвердить CI с committed lockfile и `npm ci`.
+2. Подготовить контактную модель contact-to-direction и RLS migration/test suite в feature branch; Production policies менять только после отдельного согласования.
+3. Проверить email provider и Redirect URLs в Supabase Auth без изменения настроек без согласования.
+4. После RLS tests подключать CRM-модули по одному, начиная с безопасных полей общей компании.
+5. Добавить unit/integration tests, error/loading/empty states, accessibility и наблюдаемость.
+6. Подготовить Cloudflare preview deployment; Production deployment — только после проверки и отдельного одобрения.
 
 ## Границы
-В этой итерации не меняются Supabase schema/data/Auth policies, Cloudflare settings, DNS, secrets, Production deployments и main. PR остаётся Draft.
+Supabase schema/data/Auth settings/policies, Cloudflare settings, DNS, secrets, Production deployments и `main` не менялись. PR остаётся Draft.
