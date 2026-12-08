@@ -20,6 +20,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          # The synthetic PR merge ref can be temporarily unavailable.
+          # Test the exact source commit instead; this does not replace merge validation.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@v4
