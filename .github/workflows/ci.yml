@@ -17,20 +17,39 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          # Check out the PR source branch directly; the synthetic merge ref is currently unavailable.
-          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          persist-credentials: false
+      - name: Download source snapshot
+        env:
+          REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          mkdir -p source
+          curl --fail --location --retry 3 \
+            "https://api.github.com/repos/${REPOSITORY}/tarball/${SOURCE_REF}" \
+            --output /tmp/kapay-source.tar.gz
+          tar -xzf /tmp/kapay-source.tar.gz --strip-components=1 -C source
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Install dependencies
+        working-directory: source
         run: npm install
+
+      - name: Upload generated lockfile
+        if: ${{ hashFiles('source/package-lock.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: kapay-package-lock
+          path: source/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Type check
+        working-directory: source
         run: npm run typecheck
+
       - name: Production build
+        working-directory: source
         run: npm run build
