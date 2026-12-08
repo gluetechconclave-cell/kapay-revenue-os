@@ -66,7 +66,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) throw new Error('Supabase не настроен. Проверьте локальные переменные окружения.');
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw error;
-    setRecoveryMode(false);
   };
 
   const signOut = async () => {
