@@ -38,6 +38,10 @@ from (
   select contact_id, direction_id
   from public.activities
   where contact_id is not null
+  union
+  select contact_id, direction_id
+  from public.touchpoints
+  where contact_id is not null
 ) as linked
 on conflict (contact_id, direction_id) do nothing;
 
