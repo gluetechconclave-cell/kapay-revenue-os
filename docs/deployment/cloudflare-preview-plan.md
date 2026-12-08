@@ -2,16 +2,26 @@
 
 **Status:** audit and rollout plan only. No Cloudflare resources or settings were changed in this review.
 
-## Existing Cloudflare state verified
+## Existing Cloudflare state verified (read-only re-audit, 2026-12-08)
 
-- Cloudflare connection is active and resolves to the existing account.
-- An existing Worker named `kapay-revenue-os` is present.
-- The Worker reports `has_assets: false`, `has_modules: true`, and `last_deployed_from: dash_template`.
-- The latest two recorded deployments were dashboard-template uploads on 2026-12-06. They are not GitHub-triggered deployments.
-- A previous Workers Builds trigger is marked deleted. Its recorded branch filter was `main`, its build command was empty, and its deploy command was `npx wrangler deploy`.
-- The repository connection metadata still exists, but the build trigger is deleted.
-- Previous build attempts stopped during repository cloning with the message `Failed: error occurred while fetching repository`. The logs do not establish the precise underlying cause.
-- No active GitHub-to-Cloudflare build trigger was confirmed.
+The account currently contains **two similarly named Worker/repository pipelines**. This is a material duplicate-infrastructure risk and must be resolved before enabling any new deployment path.
+
+| Worker | Connected GitHub repository | Active trigger | Static assets | Latest observed build |
+|---|---|---|---|---|
+| `kapay-revenue-os` | `gluetechconclave-cell/kapay-revenue-os` | No — its historical trigger is deleted | No | Historical attempts failed during repository fetch |
+| `kapay-revenue-os-deploy` | `gluetechconclave-cell/kapay-revenue-os-deploy` | Yes — active, branch filter `main` | Yes | Successful build on 2026-12-08 |
+
+Additional verified details:
+
+- The `kapay-revenue-os` Worker is dashboard-template deployed and has no static assets. Its old GitHub trigger is deleted; the historical failed builds belong to this old trigger.
+- The separate `kapay-revenue-os-deploy` Worker has static assets and an active Workers Builds trigger connected to a **different repository** with the suffix `-deploy`. Automatic builds are enabled and the trigger watches `main`.
+- The second Worker has Preview support enabled in its build configuration. This confirms the setting, not that a safe preview of the current React branch has been deployed or tested.
+- Both pipelines use an empty build command and `npx wrangler deploy` as the production deploy command.
+- The second pipeline has successful builds through 2026-12-08. It must not be assumed to deploy the current React app until its repository contents and artifact are compared with PR #2.
+- The original repository's old trigger is deleted; the separate `-deploy` repository's trigger is not deleted.
+- No Cloudflare resources, triggers, repository connections, settings, deployments, DNS, or secrets were changed in this re-audit.
+
+**Decision:** do not create a third Worker, a new repository, or another build trigger. First establish whether `kapay-revenue-os-deploy` is an intentional deployment mirror or an obsolete duplicate, and whether it contains the current app. Until that is verified, leave both pipelines untouched.
 
 ## Current application shape
 
