@@ -70,10 +70,10 @@ Use synthetic names, emails and phone numbers only.
 14. **Column-level restrictions:** authenticated users cannot select `accounts.notes`, `contacts.notes`, or `contacts.created_by` directly.
 15. **Explicit projection:** frontend queries list allowed columns explicitly; they do not use `select('*')` after column-level grants are restricted.
 16. **Backfill idempotency:** running the assignment backfill twice creates no duplicate rows.
-17. **Legacy records:** a contact with null `created_by` and no assignments is visible only to admin until an explicit assignment is created.
-18. **Related record integrity:** deleting a contact or direction removes corresponding assignment rows through foreign-key cascades.
-19. **Views/RPCs:** no view or SECURITY DEFINER RPC exposes contacts or notes without applying the same access rules.
-20. **Account notes:** the shared company directory exposes only approved profile fields; internal notes remain unavailable to browser roles until a separate admin-only access path is designed.
+18. **Legacy records:** a contact with null `created_by` and no assignments is visible only to admin until an explicit assignment is created.
+19. **Related record integrity:** deleting a contact or direction removes corresponding assignment rows through foreign-key cascades.
+20. **Views/RPCs:** no view or SECURITY DEFINER RPC exposes contacts or notes without applying the same access rules.
+21. **Account notes:** the shared company directory exposes only approved profile fields; internal notes remain unavailable to browser roles until a separate admin-only access path is designed.
 
 ## Deployment gate
 
