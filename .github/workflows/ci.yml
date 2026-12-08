@@ -20,7 +20,7 @@ jobs:
       - name: Download source snapshot
         env:
           REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          SOURCE_REF: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p source
           curl --fail --location --retry 3 \
@@ -32,6 +32,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Verify dependency manifest
+        working-directory: source
+        run: node -e "console.log('TypeScript: ' + require('./package.json').devDependencies.typescript)"
 
       - name: Install dependencies
         working-directory: source
