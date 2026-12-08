@@ -6,7 +6,7 @@
 
 1. Установите Node.js 22 LTS.
 2. Скопируйте `.env.example` в `.env.local` и заполните публичные параметры существующего Supabase-проекта.
-3. Установите зависимости: `npm install`.
+3. Установите зависимости по lockfile: `npm ci`.
 4. Запустите: `npm run dev`.
 
 Проверки: `npm run typecheck`, `npm run build`.
