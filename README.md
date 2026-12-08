@@ -11,6 +11,20 @@
 
 Проверки: `npm run typecheck`, `npm run build`.
 
-Не добавляйте во frontend service-role key, пароли или другие секреты. Не используйте реальные CRM-данные до проверки RLS. Архитектура: `docs/architecture/react-foundation.md`.
+## Авторизация
+
+- Вход выполняется по email и паролю через Supabase Auth.
+- Самостоятельная регистрация в интерфейсе отключена: учётные записи создаёт администратор через утверждённый процесс.
+- Реализованы выход из системы и запрос письма для сброса пароля.
+- После перехода по recovery-ссылке пользователь задаёт новый пароль в интерфейсе.
+- Для восстановления пароля добавьте локальный URL разработки и будущие staging/production origins в Supabase Auth → URL Configuration → Redirect URLs. Не добавляйте wildcard-домены без необходимости.
+- Email provider должен быть включён в существующем Supabase-проекте. Его настройки и Auth policies этим PR не меняются.
+
+## Безопасность
+
+Не добавляйте во frontend service-role key, пароли или другие секреты. Используйте только публичные параметры `VITE_SUPABASE_URL` и `VITE_SUPABASE_ANON_KEY`. Не подключайте реальные CRM-данные до проверки RLS.
+
+Архитектура: `docs/architecture/react-foundation.md`.
+Модель CRM: `docs/security/hybrid-crm-access-model.md`.
 
 Текущая версия — frontend foundation в отдельной ветке. Production не изменяется.
