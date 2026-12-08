@@ -37,7 +37,7 @@ jobs:
 
       - name: Verify dependency manifest
         working-directory: source
-        run: node -e "console.log('TypeScript: ' + require('./package.json').devDependencies.typescript)"
+        run: node -e "console.log('TypeScript=' + require('./package.json').devDependencies.typescript)"
 
       - name: Install dependencies
         working-directory: source
