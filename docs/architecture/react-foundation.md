@@ -35,7 +35,7 @@
 
 **Важное решение по реализации:** нельзя безопасно вывести доступ к контакту только из существующей схемы. Для контакта, который может относиться к нескольким направлениям, рекомендуемая модель — отдельная таблица назначений contact-to-direction. Не добавлять один `direction_id` прямо в contacts без обоснования.
 
-Подробная спецификация и тест-матрица: [hybrid-crm-access-model.md](../security/hybrid-crm-access-model.md).
+Подробная спецификация: [hybrid-crm-access-model.md](../security/hybrid-crm-access-model.md). Черновик SQL для review (не применён): [20261208_hybrid_crm_access.sql](../security/proposed-migrations/20261208_hybrid_crm_access.sql). Проверки: [hybrid-crm-rls-test-matrix.md](../security/hybrid-crm-rls-test-matrix.md).
 
 ## CI и сборка
 - Репозиторий использует Git SHA-256 object format, с которым стандартная инициализация `actions/checkout` на runner не совместима. CI получает immutable source archive через GitHub API, без git clone.
@@ -44,8 +44,8 @@
 - Текущий workflow переводится на `npm ci`; результат нужно подтвердить после этого изменения.
 
 ## Следующие этапы
-1. Подтвердить CI с committed lockfile и `npm ci`.
-2. Подготовить контактную модель contact-to-direction и RLS migration/test suite в feature branch; Production policies менять только после отдельного согласования.
+1. CI с committed lockfile и `npm ci` прошёл на коммите `aa8afc5`; повторно проверять после следующих кодовых изменений.
+2. Провести review подготовленного SQL proposal и test matrix; SQL пока не применялся. Production policies менять только после отдельного согласования.
 3. Проверить email provider и Redirect URLs в Supabase Auth без изменения настроек без согласования.
 4. После RLS tests подключать CRM-модули по одному, начиная с безопасных полей общей компании.
 5. Добавить unit/integration tests, error/loading/empty states, accessibility и наблюдаемость.
