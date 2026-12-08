@@ -49,7 +49,7 @@
 3. Проверить email provider и Redirect URLs в Supabase Auth без изменения настроек без согласования.
 4. После RLS tests подключать CRM-модули по одному, начиная с безопасных полей общей компании.
 5. Добавить unit/integration tests, error/loading/empty states, accessibility и наблюдаемость.
-6. Подготовить Cloudflare preview deployment; Production deployment — только после проверки и отдельного одобрения.
+6. Следовать [Cloudflare preview readiness plan](../deployment/cloudflare-preview-plan.md): существующий Worker не менялся, активный Workers Builds trigger не подтверждён. Production deployment — только после проверки и отдельного одобрения.
 
 ## Границы
 Supabase schema/data/Auth settings/policies, Cloudflare settings, DNS, secrets, Production deployments и `main` не менялись. PR остаётся Draft.
