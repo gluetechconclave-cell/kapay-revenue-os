@@ -2,19 +2,23 @@ name: React foundation CI
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches:
+      - main
+      - "feature/**"
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: react-foundation-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 jobs:
   build:
+    name: Typecheck and production build
     runs-on: ubuntu-latest
     steps:
       - name: Download source snapshot
@@ -23,9 +27,7 @@ jobs:
           SOURCE_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           mkdir -p source
-          curl --fail --location --retry 3 \
-            "https://api.github.com/repos/${REPOSITORY}/tarball/${SOURCE_REF}" \
-            --output /tmp/kapay-source.tar.gz
+          curl --fail --location --retry 3 "https://api.github.com/repos/${REPOSITORY}/tarball/${SOURCE_REF}" --output /tmp/kapay-source.tar.gz
           tar -xzf /tmp/kapay-source.tar.gz --strip-components=1 -C source
 
       - name: Set up Node.js
@@ -42,12 +44,12 @@ jobs:
         run: npm install
 
       - name: Upload generated lockfile
-        if: ${{ hashFiles('source/package-lock.json') != '' }}
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: kapay-package-lock
           path: source/package-lock.json
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
 
       - name: Type check
