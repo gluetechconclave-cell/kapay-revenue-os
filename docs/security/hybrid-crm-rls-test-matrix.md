@@ -9,6 +9,7 @@ Related proposal: [20261208_hybrid_crm_access.sql](../proposed-migrations/202612
 - `contacts` has `id`, `account_id`, `full_name`, `email`, `phone`, `job_title`, `notes`, `created_by`, timestamps.
 - `contacts` has no direct `owner_id` or `direction_id`; `created_by` is the current ownership field.
 - `private.direction_memberships` is keyed by `(user_id, direction_id)`.
+- Existing foreign keys to `contacts.id` are present in `leads`, `opportunities`, `activities`, and `touchpoints`; the assignment backfill must include all four sources.
 - `public.directions` has UUID primary key and unique `code`.
 - The read-only audit found 3 contacts; all 3 had non-null `created_by`. This is only an audit snapshot, not a production data assumption.
 - Current SELECT policies on accounts and contacts allow every authenticated user to read every row.
@@ -70,6 +71,7 @@ Use synthetic names, emails and phone numbers only.
 14. **Column-level restrictions:** authenticated users cannot select `accounts.notes`, `contacts.notes`, or `contacts.created_by` directly.
 15. **Explicit projection:** frontend queries list allowed columns explicitly; they do not use `select('*')` after column-level grants are restricted.
 16. **Backfill idempotency:** running the assignment backfill twice creates no duplicate rows.
+17. **Complete relationship backfill:** all existing contact references from `leads`, `opportunities`, `activities`, and `touchpoints` produce matching direction assignments.
 18. **Legacy records:** a contact with null `created_by` and no assignments is visible only to admin until an explicit assignment is created.
 19. **Related record integrity:** deleting a contact or direction removes corresponding assignment rows through foreign-key cascades.
 20. **Views/RPCs:** no view or SECURITY DEFINER RPC exposes contacts or notes without applying the same access rules.
